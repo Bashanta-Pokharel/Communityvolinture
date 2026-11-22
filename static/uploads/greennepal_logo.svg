@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a7a2e"/>
+      <stop offset="100%" stop-color="#2ecc71"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#gg)" rx="16"/>
+  <!-- mountain -->
+  <polygon points="100,28 160,110 40,110" fill="#fff" opacity="0.9"/>
+  <polygon points="100,28 130,75 70,75"  fill="#e8f8ec"/>
+  <!-- tree trunk -->
+  <rect x="93" y="110" width="14" height="30" fill="#8B5E3C"/>
+  <!-- tree crown -->
+  <polygon points="100,72 128,110 72,110" fill="#1a7a2e"/>
+  <polygon points="100,55 124,90  76,90"  fill="#27ae60"/>
+  <polygon points="100,38 118,68  82,68"  fill="#2ecc71"/>
+  <text x="100" y="160" font-family="Arial" font-size="13" font-weight="bold"
+        fill="#fff" text-anchor="middle">GREEN NEPAL</text>
+  <text x="100" y="178" font-family="Arial" font-size="10"
+        fill="#cfffd8" text-anchor="middle">FOUNDATION</text>
+</svg>

@@ -41,7 +41,7 @@
               <tr>
                 <td>
                   <div class="d-flex align-items-center gap-3">
-                    <img src="{{ url_for('static', filename=task.image_filename or 'images/tasks/cleanup.svg') }}" alt="{{ task.title }}" class="rounded border shadow-sm" style="width: 48px; height: 48px; object-fit: cover;" />
+                    <img src="{{ url_for('static', filename=('images/tasks/' + task.image_filename) if task.image_filename and '/' not in task.image_filename else (task.image_filename or 'images/tasks/cleanup.svg')) }}" alt="{{ task.title }}" class="rounded border shadow-sm" style="width: 48px; height: 48px; object-fit: cover;" />
                     <div>
                       <strong class="text-dark d-block">{{ task.title }}</strong>
                       <small class="text-muted">{{ task.required_skills }}</small>

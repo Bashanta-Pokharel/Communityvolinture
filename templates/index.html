@@ -176,7 +176,7 @@
               <div class="col-md-5">
                 <img
                   class="opportunity-image"
-                  src="{{ url_for('static', filename=task.image_filename or 'images/tasks/cleanup.svg') }}"
+                  src="{{ url_for('static', filename=('images/tasks/' + task.image_filename) if task.image_filename and '/' not in task.image_filename else (task.image_filename or 'images/tasks/cleanup.svg')) }}"
                   alt="{{ task.title }}"
                 />
               </div>

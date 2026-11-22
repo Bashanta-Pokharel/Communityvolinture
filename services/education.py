@@ -1,12 +1,5 @@
-"""
-services/education.py
-Education level options and volunteer-task matching logic.
-"""
-
 from database import run, commit
 from services.matching import jaccard_similarity
-
-# ── Fallback lists used when the DB is offline ───────────────────────────────
 
 VOLUNTEER_EDUCATION_OPTIONS = [
     "Uneducated / Basic Literacy",
@@ -51,7 +44,8 @@ EDUCATION_RANK_TASK = {
 ORGANIZATION_TYPE_OPTIONS = [
     "Non-Governmental Organization (NGO)",
     "Government Organization",
-    "International NGO (INGO)",
+    "International Non-Governmental Organization (INGO)",
+    "United Nations Agency",
     "Non-Profit / Charity Foundation",
     "Red Cross / Emergency Relief",
     "Community / Youth Club",
@@ -61,7 +55,6 @@ ORGANIZATION_TYPE_OPTIONS = [
 
 
 def get_education_lists():
-    """Return (volunteer_options, task_options, volunteer_ranks, task_ranks) from DB."""
     try:
         rows = run("SELECT * FROM education_catalog ORDER BY rank_level ASC, id ASC").fetchall()
         if rows:
@@ -76,7 +69,6 @@ def get_education_lists():
 
 
 def check_education_qualified(vol_edu, task_min_edu):
-    """Return True if the volunteer's education meets the task requirement."""
     if not task_min_edu or task_min_edu == "No Formal Education Required":
         return True
     _, _, v_ranks, t_ranks = get_education_lists()
@@ -86,7 +78,6 @@ def check_education_qualified(vol_edu, task_min_edu):
 
 
 def match_details(profile, task):
-    """Score how well a volunteer matches a task (Jaccard + days + education)."""
     score, vol_skills, req_skills, common_skills, _ = jaccard_similarity(
         profile["skills"], task["required_skills"]
     )
@@ -97,7 +88,6 @@ def match_details(profile, task):
         profile.get("education_level") or "Uneducated / Basic Literacy",
         task.get("min_education")      or "No Formal Education Required",
     )
-    # Qualifies when: (full match OR >30% score) AND shares a free day AND education met
     qualified = (all_skills_match or score > 0.30) and bool(common_days) and edu_qualified
 
     return {
@@ -111,7 +101,6 @@ def match_details(profile, task):
 
 
 def refresh_applications(volunteer_id):
-    """Recalculate pending application statuses when a volunteer updates their profile."""
     profile = run("SELECT * FROM volunteer_profiles WHERE user_id=?", (volunteer_id,)).fetchone()
     if not profile:
         return

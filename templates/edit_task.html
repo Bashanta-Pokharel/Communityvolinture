@@ -15,7 +15,7 @@
             <label class="form-label fw-semibold">Task Image</label>
             {% if task.image_filename %}
             <div class="mb-2">
-              <img src="{{ url_for('static', filename=task.image_filename) }}" alt="Task Image" class="rounded shadow-sm" style="max-height: 140px; object-fit: cover;">
+              <img src="{{ url_for('static', filename=('images/tasks/' + task.image_filename) if '/' not in task.image_filename else task.image_filename) }}" alt="Task Image" class="rounded shadow-sm" style="max-height: 140px; object-fit: cover;">
               <small class="d-block text-muted mt-1">Current image: {{ task.image_filename }}</small>
             </div>
             {% endif %}

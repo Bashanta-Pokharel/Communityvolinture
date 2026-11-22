@@ -57,7 +57,7 @@
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center gap-3">
-                                            <img src="{{ url_for('static', filename=task.image_filename or 'images/tasks/cleanup.svg') }}" 
+                                            <img src="{{ url_for('static', filename=('images/tasks/' + task.image_filename) if task.image_filename and '/' not in task.image_filename else (task.image_filename or 'images/tasks/cleanup.svg')) }}" 
                                                  alt="{{ task.title }}" class="rounded shadow-sm" style="width: 48px; height: 36px; object-fit: cover;">
                                             <div>
                                                 <div class="fw-bold text-dark">{{ task.title }}</div>

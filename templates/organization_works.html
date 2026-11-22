@@ -11,7 +11,7 @@
       <div class="card h-100 border-0 shadow-sm overflow-hidden">
         <img
           class="task-image"
-          src="{{url_for('static',filename=work.image_filename or 'images/tasks/cleanup.svg')}}"
+          src="{{url_for('static',filename=('images/tasks/' + work.image_filename) if work.image_filename and '/' not in work.image_filename else (work.image_filename or 'images/tasks/cleanup.svg'))}}"
           alt="{{work.title}}"
         />
         <div class="card-body">

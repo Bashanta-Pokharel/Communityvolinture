@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#E2231A" rx="16"/>
+  <!-- child 1 -->
+  <circle cx="70"  cy="55" r="14" fill="#fff"/>
+  <line x1="70"  y1="69"  x2="70"  y2="100" stroke="#fff" stroke-width="5"/>
+  <line x1="70"  y1="78"  x2="50"  y2="68"  stroke="#fff" stroke-width="4"/>
+  <line x1="70"  y1="78"  x2="90"  y2="65"  stroke="#fff" stroke-width="4"/>
+  <line x1="70"  y1="100" x2="58"  y2="120" stroke="#fff" stroke-width="4"/>
+  <line x1="70"  y1="100" x2="82"  y2="120" stroke="#fff" stroke-width="4"/>
+  <!-- child 2 -->
+  <circle cx="130" cy="55" r="14" fill="#fff"/>
+  <line x1="130" y1="69"  x2="130" y2="100" stroke="#fff" stroke-width="5"/>
+  <line x1="130" y1="78"  x2="110" y2="65"  stroke="#fff" stroke-width="4"/>
+  <line x1="130" y1="78"  x2="150" y2="68"  stroke="#fff" stroke-width="4"/>
+  <line x1="130" y1="100" x2="118" y2="120" stroke="#fff" stroke-width="4"/>
+  <line x1="130" y1="100" x2="142" y2="120" stroke="#fff" stroke-width="4"/>
+  <!-- hands joined -->
+  <line x1="90" y1="65" x2="110" y2="65" stroke="#fff" stroke-width="4"/>
+  <text x="100" y="150" font-family="Arial" font-size="11" font-weight="bold"
+        fill="#fff" text-anchor="middle">SAVE THE CHILDREN</text>
+  <text x="100" y="167" font-family="Arial" font-size="10" fill="#ffd0cf" text-anchor="middle">NEPAL</text>
+</svg>

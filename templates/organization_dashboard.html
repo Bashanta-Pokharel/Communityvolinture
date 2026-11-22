@@ -75,7 +75,7 @@
         {% for task in my_tasks %}
         <div class="col-md-6 col-lg-4">
           <article class="card task-card h-100 border-0 shadow-sm overflow-hidden d-flex flex-column">
-            <img class="task-image" src="{{ url_for('static', filename=task.image_filename or 'images/tasks/cleanup.svg') }}" alt="{{ task.title }}" style="height: 180px; object-fit: cover;" />
+            <img class="task-image" src="{{ url_for('static', filename=('images/tasks/' + task.image_filename) if task.image_filename and '/' not in task.image_filename else (task.image_filename or 'images/tasks/cleanup.svg')) }}" alt="{{ task.title }}" style="height: 180px; object-fit: cover;" />
             <div class="card-body flex-grow-1">
               <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                 <span class="badge bg-success"><i class="bi bi-geo-alt me-1"></i>{{ task.location }}</span>
@@ -177,7 +177,7 @@
         {% for task in other_tasks %}
         <div class="col-md-6 col-lg-4">
           <article class="card task-card h-100 border-0 shadow-sm overflow-hidden d-flex flex-column">
-            <img class="task-image" src="{{ url_for('static', filename=task.image_filename or 'images/tasks/cleanup.svg') }}" alt="{{ task.title }}" style="height: 180px; object-fit: cover;" />
+            <img class="task-image" src="{{ url_for('static', filename=('images/tasks/' + task.image_filename) if task.image_filename and '/' not in task.image_filename else (task.image_filename or 'images/tasks/cleanup.svg')) }}" alt="{{ task.title }}" style="height: 180px; object-fit: cover;" />
             <div class="card-body flex-grow-1">
               <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                 <span class="badge bg-secondary"><i class="bi bi-geo-alt me-1"></i>{{ task.location }}</span>

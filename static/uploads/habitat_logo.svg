@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#4A7B3F" rx="16"/>
+  <!-- house -->
+  <polygon points="100,30 160,90 40,90" fill="#fff"/>
+  <rect x="55" y="90" width="90" height="65" fill="#fff"/>
+  <!-- door -->
+  <rect x="83" y="118" width="34" height="37" fill="#4A7B3F" rx="4"/>
+  <!-- windows -->
+  <rect x="62" y="100" width="22" height="18" fill="#4A7B3F" rx="2"/>
+  <rect x="116" y="100" width="22" height="18" fill="#4A7B3F" rx="2"/>
+  <text x="100" y="175" font-family="Arial" font-size="12" font-weight="bold"
+        fill="#fff" text-anchor="middle">HABITAT FOR HUMANITY</text>
+  <text x="100" y="190" font-family="Arial" font-size="10" fill="#cfc" text-anchor="middle">NEPAL</text>
+</svg>

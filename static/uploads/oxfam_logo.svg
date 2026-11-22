@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#E85E14" rx="16"/>
+  <circle cx="100" cy="90" r="52" fill="#fff"/>
+  <circle cx="100" cy="90" r="38" fill="#E85E14"/>
+  <text x="100" y="97" font-family="Arial" font-size="20" font-weight="bold"
+        fill="#fff" text-anchor="middle">OXFAM</text>
+  <text x="100" y="162" font-family="Arial" font-size="13" font-weight="bold"
+        fill="#fff" text-anchor="middle">OXFAM NEPAL</text>
+  <text x="100" y="180" font-family="Arial" font-size="10"
+        fill="#ffe0d0" text-anchor="middle">Fighting Poverty Together</text>
+</svg>

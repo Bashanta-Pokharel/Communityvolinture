@@ -9,7 +9,7 @@ All heavy logic lives in:
   database.py          — run(), commit(), init_db()
   helpers.py           — require, save_image, owns, reviews, matching, nav
   services/education.py — education levels, match_details, refresh_applications
-  services/matching.py  — Jaccard similarity algorithm
+  services/matching.py  — skill coverage matching algorithm
 """
 
 import os
@@ -274,7 +274,7 @@ def apply(task_id):
     elif task:
         result = match_details(prof, task)
         if not result["qualified"]:
-            flash(f"Application rejected: Jaccard match is {result['score']*100:.2f}%. More than 30% is required.", "danger")
+            flash(f"Application rejected: Skill coverage is {result['score']*100:.2f}%. More than 30% is required.", "danger")
             return redirect(url_for("tasks"))
         run("INSERT INTO applications(volunteer_id,task_id,status,score) VALUES(?,?,?,?)",
             (session["user_id"], task_id, "Pending", result["score"]))
