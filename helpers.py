@@ -1,32 +1,82 @@
-"""
-helpers.py
-Small reusable utilities: auth guard, file upload, ownership check,
-volunteer reviews, task matching, and the nav context processor.
-"""
-
 import os
 from functools import wraps
 from uuid import uuid4
 
-from flask import current_app, flash, redirect, session, url_for
+import mysql.connector
+from flask import current_app, flash, g, redirect, session, url_for
 from mysql.connector import Error as MySQLError
 from werkzeug.utils import secure_filename
 
-from database import run
-from services.education import get_education_lists, match_details, ORGANIZATION_TYPE_OPTIONS
+ORGANIZATION_TYPE_OPTIONS = [
+    "Non-Governmental Organization (NGO)",
+    "Government Organization",
+    "International Non-Governmental Organization (INGO)",
+    "United Nations Agency",
+    "Non-Profit / Charity Foundation",
+    "Red Cross / Emergency Relief",
+    "Community / Youth Club",
+    "Educational Institution / School",
+    "Private / Corporate Social Responsibility (CSR)",
+]
 
 
-# ── Auth decorator ────────────────────────────────────────────────────────────
+# Database helpers
+
+def connect_db(with_database=True):
+    socket_path = "/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock"
+    user = current_app.config["MYSQL_USER"]
+    password = current_app.config["MYSQL_PASSWORD"]
+    if os.path.exists(socket_path):
+        cfg = {
+            "unix_socket": socket_path,
+            "user": user,
+            "password": password,
+            "connection_timeout": 3,
+        }
+    else:
+        cfg = {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "user": user,
+            "password": password,
+            "connection_timeout": 3,
+        }
+    if with_database:
+        cfg["database"] = current_app.config["MYSQL_DATABASE"]
+    try:
+        return mysql.connector.connect(**cfg)
+    except MySQLError:
+        raise MySQLError("Cannot connect to MySQL. Please start MySQL in XAMPP and try again.")
+
+
+def get_db():
+    if "db" not in g:
+        g.db = connect_db()
+    return g.db
+
+
+def run(query, values=()):
+    cursor = get_db().cursor(dictionary=True, buffered=True)
+    cursor.execute(query.replace("?", "%s"), values)
+    return cursor
+
+
+def commit():
+    get_db().commit()
+
+
+def close_db(error=None):
+    conn = g.pop("db", None)
+    if conn:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+# Auth, upload, ownership, and review helpers
 
 def require(*roles):
-    """
-    Protect a route: redirect to login if not logged in,
-    or show an error if the user doesn't have the right role.
-
-    Usage:
-        @require("volunteer")
-        @require("organization", "admin")
-    """
     def decorator(view):
         @wraps(view)
         def wrapped(*args, **kwargs):
@@ -40,16 +90,7 @@ def require(*roles):
     return decorator
 
 
-# ── Image upload ──────────────────────────────────────────────────────────────
-
 def save_image(upload):
-    """
-    Save an uploaded image to the uploads folder.
-    Returns:
-        "uploads/filename.jpg"  — success
-        None                    — no file was chosen
-        False                   — wrong file type
-    """
     if not upload or not upload.filename:
         return None
     ext = upload.filename.rsplit(".", 1)[-1].lower() if "." in upload.filename else ""
@@ -60,19 +101,11 @@ def save_image(upload):
     return f"uploads/{filename}"
 
 
-# ── Ownership check ───────────────────────────────────────────────────────────
-
 def owns(task):
-    """Return True if the logged-in user owns this task or is an admin."""
-    return session.get("role") == "admin" or (
-        task and task["organization_id"] == session.get("user_id")
-    )
+    return session.get("role") == "admin" or (task and task["organization_id"] == session.get("user_id"))
 
-
-# ── Volunteer reviews ─────────────────────────────────────────────────────────
 
 def get_volunteer_reviews(volunteer_id):
-    """Return all completed reviews written about a volunteer."""
     try:
         return run(
             "SELECT applications.rating, applications.review_text, tasks.title AS task_title, "
@@ -90,70 +123,51 @@ def get_volunteer_reviews(volunteer_id):
         return []
 
 
-# ── Task + match pairing ──────────────────────────────────────────────────────
+def get_education_lists():
+    try:
+        rows = run("SELECT name, category, rank_level FROM education ORDER BY rank_level ASC, id ASC").fetchall()
+    except MySQLError:
+        rows = []
 
-def tasks_with_matches(rows):
-    """
-    Pair each task with a match score for the currently logged-in volunteer.
-    Returns a list of (task, match_result_or_None) tuples.
-    """
-    profile = None
-    if session.get("role") == "volunteer":
-        profile = run(
-            "SELECT * FROM volunteer_profiles WHERE user_id=?",
-            (session["user_id"],),
-        ).fetchone()
-    return [(task, match_details(profile, task) if profile else None) for task in rows]
+    v_opts = [r["name"] for r in rows if r["category"] in ("volunteer", "both")]
+    t_opts = [r["name"] for r in rows if r["category"] in ("task", "both")]
+    v_ranks = {r["name"]: r["rank_level"] for r in rows if r["category"] in ("volunteer", "both")}
+    t_ranks = {r["name"]: r["rank_level"] for r in rows if r["category"] in ("task", "both")}
+    return v_opts, t_opts, v_ranks, t_ranks
 
-
-# ── Navigation context processor ──────────────────────────────────────────────
 
 def nav_context():
-    """
-    Automatically inject these variables into every HTML template:
-      nav_photo               — the current user's profile photo/logo path
-      unread_notifications    — count of unread notifications
-      VOLUNTEER_EDUCATION_OPTIONS, TASK_MIN_EDUCATION_OPTIONS, ORGANIZATION_TYPE_OPTIONS
-    """
-    photo        = None
+    photo = None
     unread_count = 0
+    user_id = session.get("user_id")
+    role = session.get("role")
 
-    if session.get("user_id"):
+    if user_id:
         try:
             row = run(
                 "SELECT COUNT(*) AS unread FROM notifications WHERE user_id=? AND is_read=0",
-                (session["user_id"],),
+                (user_id,),
             ).fetchone()
             if row:
                 unread_count = row["unread"]
+
+            if role == "volunteer":
+                p = run("SELECT photo_filename FROM volunteer_profiles WHERE user_id=?", (user_id,)).fetchone()
+                photo = p["photo_filename"] if p else None
+            elif role == "admin":
+                p = run("SELECT photo_filename FROM users WHERE id=?", (user_id,)).fetchone()
+                photo = p["photo_filename"] if p else None
+            elif role == "organization":
+                p = run("SELECT logo_filename FROM organization_profiles WHERE user_id=?", (user_id,)).fetchone()
+                photo = p["logo_filename"] if p else None
         except MySQLError:
             pass
 
-    role = session.get("role")
-    try:
-        if role == "volunteer":
-            row = run("SELECT photo_filename FROM volunteer_profiles WHERE user_id=?",
-                      (session["user_id"],)).fetchone()
-            if row and row["photo_filename"]:
-                photo = row["photo_filename"]
-        elif role == "admin":
-            row = run("SELECT photo_filename FROM users WHERE id=?",
-                      (session["user_id"],)).fetchone()
-            if row and row["photo_filename"]:
-                photo = row["photo_filename"]
-        elif role == "organization":
-            row = run("SELECT logo_filename FROM organization_profiles WHERE user_id=?",
-                      (session["user_id"],)).fetchone()
-            if row and row["logo_filename"]:
-                photo = row["logo_filename"]
-    except MySQLError:
-        pass
-
     v_opts, t_opts, _, _ = get_education_lists()
     return {
-        "nav_photo":                   photo,
-        "unread_notifications":        unread_count,
+        "nav_photo": photo,
+        "unread_notifications": unread_count,
         "VOLUNTEER_EDUCATION_OPTIONS": v_opts,
-        "TASK_MIN_EDUCATION_OPTIONS":  t_opts,
-        "ORGANIZATION_TYPE_OPTIONS":   ORGANIZATION_TYPE_OPTIONS,
+        "TASK_MIN_EDUCATION_OPTIONS": t_opts,
+        "ORGANIZATION_TYPE_OPTIONS": ORGANIZATION_TYPE_OPTIONS,
     }

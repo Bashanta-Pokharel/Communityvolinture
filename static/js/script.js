@@ -1,4 +1,4 @@
-// Shared beginner-friendly JavaScript for VolunteerHub.
+// Shared beginner-friendly JavaScript for Volinturee Management System.
 
 function goBack() {
     if (window.history.length > 1) {
@@ -149,7 +149,7 @@ function showFlashPopup() {
     const body = document.getElementById("popupMessage");
 
     title.textContent = category === "success" ? "Success" :
-        category === "danger" ? "Please check your details" : "VolunteerHub message";
+        category === "danger" ? "Please check your details" : "Volinturee Management System message";
     body.textContent = message;
 
     new bootstrap.Modal(document.getElementById("messagePopup")).show();
